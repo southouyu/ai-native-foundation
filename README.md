@@ -4,43 +4,272 @@
 
 目标不是"用 AI 写代码"，而是让 AI **能自己判断做对了没有**，让你**能低成本验收**。
 
-## 快速开始
+一句话：**一份 AGENTS.md 约束 AI，一个 `make check` 验证改动，一份 spec 说清做什么。**
+
+---
+
+## 它解决什么问题
+
+| 你遇到的情况 | 这套地基的答案 |
+|---|---|
+| AI 改完代码，你不知道对不对 | `make check` 一条命令跑完 lint + 类型 + 测试 |
+| AI 总犯同样的错 | 把规则写进 `AGENTS.md`，而不是在对话里反复纠正 |
+| 需求越做越偏 | 先写 `specs/`，验收标准必须变成测试 |
+| 改完不敢提交 | 小步提交、可单独回滚、重大决策记 ADR |
+| 不知道该不该加新工具 | 先看 `docs/roadmap.md` 的触发器，不提前堆复杂度 |
+
+---
+
+## 三种使用方式
+
+| 你的情况 | 看哪一节 |
+|---|---|
+| 想先看看这套东西长什么样 | [快速体验](#快速体验5-分钟) |
+| 要开一个新项目 | [新项目怎么用](#新项目怎么用) |
+| 已有项目，想加一层验证 | [已有项目怎么用](#已有项目怎么用) |
+
+---
+
+## 快速体验（5 分钟）
 
 ```bash
+git clone https://github.com/southouyu/ai-native-foundation.git
+cd ai-native-foundation
+
 make doctor     # 校验脚手架结构
-make check      # 全量检查（当前无技术栈时只做结构自检）
-make selftest   # 校验地基自身（fixture 测试）
-make setup      # 确定技术栈后安装依赖
-make ci         # 本地复现 CI：doctor + setup + check + selftest
+make check      # 当前没有技术栈，只做结构自检
+make selftest   # 校验地基自身（5 个 fixture 场景）
 ```
 
-## 结构
+看到这两行就说明地基是好的：
+
+```text
+check: 通过（仅结构自检，未验证代码；0s）
+selftest: 通过
+```
+
+> **注意**：在没有选定技术栈之前，`make check` 的绿灯只代表"脚手架完整"，不代表"代码正确"。
+> 选定技术栈后，它会自动接管 lint / 类型 / 测试。
+
+---
+
+## 新项目怎么用
+
+### 第 0 步：复制脚手架
+
+```bash
+# 方式一：clone 后重新初始化 git
+git clone https://github.com/southouyu/ai-native-foundation.git my-app
+cd my-app
+rm -rf .git
+git init
+
+# 方式二：直接复制目录
+cp -R /path/to/ai-native-foundation my-app
+cd my-app
+rm -rf .git
+git init
+```
+
+不要复制 `playground/` 里的临时内容。
+
+### 第 1 步：填 `AGENTS.md`（人写，别让 AI 代写）
+
+打开 `AGENTS.md`，只填这三行：
+
+```markdown
+## 项目
+
+- 是什么：一个给宠物店用的预约系统
+- 阶段：MVP
+- 技术栈：Node 22 + TypeScript + Vitest + Biome
+```
+
+规则：**只写代码和 README 里看不出来的东西**，控制在 60 行以内。
+写得越少越准，过期规则是负资产。
+
+### 第 2 步：初始化技术栈
+
+选一个，跑完再执行 `make setup && make check`：
+
+| 技术栈 | 初始化命令 |
+|---|---|
+| Node / TypeScript | `npm init -y && npm i -D typescript @biomejs/biome vitest && npx tsc --init` |
+| Python | `uv init && uv add --dev pytest ruff` |
+| Go | `go mod init example.com/my-app` |
+| Rust | `cargo init` |
+
+```bash
+make setup    # 安装依赖
+make check    # 现在应该能跑真实的 lint / 类型 / 测试
+```
+
+### 第 3 步：证明检查会红
+
+这一步不能省。**如果 `make check` 从来没红过，它就不是检查，只是装饰。**
+
+```bash
+# 随便写一个必定失败的测试，或故意改坏一行
+make check          # 应该返回非 0
+# 恢复代码
+make check          # 应该返回 0
+```
+
+### 第 4 步：写第一个 spec
+
+在 Claude Code 里：
+
+```text
+/spec 用户登录
+```
+
+或者直接复制 `specs/_template.md` 新建 `specs/0002-user-login.md`。
+
+验收标准必须写成可执行的形式：
+
+```markdown
+- [ ] 当邮箱和密码正确时，返回 200 和 token；测试：`tests/auth/login.test.ts`
+- [ ] 当密码错误时，返回 401 且不泄露用户是否存在；测试：`tests/auth/login.test.ts`
+```
+
+然后：**先写失败测试 → 让 AI 实现 → `make check` 全绿 → 提交**。
+
+### 第 5 步：打开自动门禁
+
+- 编辑器 hook 已默认开启（`.claude/settings.json`），每次编辑后跑 `make check-fast`
+- CI 已配置为 `make doctor && make setup && make check && make selftest`
+- 在 GitHub 上把 CI 设为 required check
+
+### 日常循环
+
+```text
+写/更新 spec → 先写失败测试 → 让 AI 实现 → make check → 审 diff → 小步提交
+```
+
+细节见 `docs/usage.md`；给 AI 的逐步执行手册见 `docs/playbook.md`。
+
+---
+
+## 已有项目怎么用
+
+**不要整体覆盖。** 按三个阶段移植，先让现状可重复，再逐步收紧。
+
+### 阶段 1：接管现状（半天，不改任何业务代码）
+
+1. 开分支：`git checkout -b chore/ai-foundation`
+2. 记录基线，填一张表：
+
+   | 命令 | 现状 | 说明 |
+   |---|---|---|
+   | 安装 | `npm ci` | |
+   | 启动 | `npm run dev` | |
+   | 测试 | `npm test` | 120 通过 / 3 失败，45 秒 |
+   | lint | `npm run lint` | 本来就红 |
+   | 类型 | `npx tsc --noEmit` | 12 个错误 |
+
+3. 只复制 `Makefile` 和 `scripts/`。
+   **如果项目已有 Makefile，增量添加 target，不要覆盖。**
+4. 在 `scripts/check.sh` 里加一个检测函数，只调用你现有的命令：
+
+   ```bash
+   detect_myapp() {
+     [[ -f package.json ]] || return 1
+     run "test (myapp)" npm test
+     run "lint (myapp)" npm run lint
+     return 0
+   }
+   ```
+
+   然后在调用区加 `detect_myapp || true`。
+5. 跑 `make check`。**红也没关系**——这一步的目标是把"现在到底能不能跑"变成可重复的事实。
+
+> 禁止：加新 lint 规则、全仓格式化、升级依赖、改业务代码。
+
+### 阶段 2：补上下文与门禁（1–2 天）
+
+1. 让 AI 只读调研：目录职责、启动/测试命令、约定、禁区、最近 20 个 commit。
+2. **你人工写** `AGENTS.md`，控制在 1 页内，只写代码里看不出来的东西。
+3. 已有 `AGENTS.md` / `CLAUDE.md` 要合并，不要覆盖。
+4. CI 加一个 `make check` job，先设为 **advisory**（失败不阻断）。
+5. hook 暂不开启，或只对改动文件跑 lint。
+
+### 阶段 3：逐步收紧（2–4 周）
+
+1. 把基线失败分类：真 bug / 环境问题 / 已知债务。
+2. 已知债务可以 quarantine，但必须可见（issue 或 `KNOWN_FAILURES.md`），**禁止静默忽略**。
+3. 改哪块代码，先补哪块 characterization test，再动结构。
+4. 新功能一律走 spec + 测试；**老代码不补回溯 spec**。
+5. 基线稳定后：开启 hook、CI 改 blocking、lint 改为 diff 范围。
+6. 连续 3 次改动都通过 `make check`，视为稳定。
+
+### 已有项目的三条禁忌
+
+- ❌ 第一天全仓格式化 / 换 lint 规则
+- ❌ 给所有历史代码补 spec
+- ❌ 基线是红的时候开启自动 hook（AI 会被历史债务淹没）
+
+---
+
+## 常用命令
+
+| 命令 | 作用 | 什么时候用 |
+|---|---|---|
+| `make doctor` | 校验脚手架结构 | 刚接手、怀疑文件缺失时 |
+| `make setup` | 按技术栈安装依赖 | clone 后、换依赖后 |
+| `make check` | lint + 类型 + 测试 | **宣布完成前必须跑** |
+| `make check-fast` | 只跑 lint/格式 | 编辑过程中、hook 使用 |
+| `make selftest` | 校验地基自身 | 改 `scripts/` 或 `Makefile` 后 |
+| `make ci` | 本地复现 CI | 推送前 |
+| `make dev` | 启动开发服务 | 日常开发 |
+| `make clean` | 清理构建产物 | 环境异常时 |
+
+---
+
+## 目录结构
 
 | 路径 | 作用 |
 |---|---|
-| `AGENTS.md` | 给 agent 的唯一事实来源（人写，保持短） |
-| `CLAUDE.md` | Claude Code 入口，引用 AGENTS.md |
-| `Makefile` | 唯一命令接口：setup / dev / check / doctor / selftest / ci |
+| `AGENTS.md` | 给 AI 的唯一事实来源（人写，保持短） |
+| `CLAUDE.md` | Claude Code 入口，引用 `AGENTS.md` |
+| `Makefile` | 唯一命令接口 |
 | `scripts/check.sh` | 自动检测技术栈并跑 lint + 类型 + 测试 |
-| `tests/foundation/` | 地基自测：用 fixture 验证 check.sh 的关键行为 |
+| `tests/foundation/` | 地基自测（fixture） |
 | `specs/` | 每个功能的规格，验收标准必须可执行 |
 | `docs/usage.md` | 新项目 / 已有项目的心智模型（人读） |
-| `docs/playbook.md` | 可执行的操作手册（AI 读，逐 Phase + Gate） |
+| `docs/playbook.md` | 给 AI 的逐步执行手册（Phase + Gate） |
 | `docs/scope.md` | 适用范围与非目标 |
-| `docs/roadmap.md` | 未来扩展与触发器；先记录，后实施 |
+| `docs/roadmap.md` | 未来扩展与触发器 |
 | `docs/adr/` | 架构决策记录 |
 | `playground/` | 一次性试验，默认丢弃 |
 | `.claude/` | 权限、hooks、自定义命令 |
 
-## 演进顺序
+---
 
-1. 确定技术栈 → `scripts/check.sh` 会自动接管
-2. 写第一个 spec → 把验收标准变成测试
-3. 测试变多后 → 加 CI 缓存；考虑 diff 范围的 mutation testing
-4. 觉得 spec 流程有价值 → 再接 OpenSpec / Agent OS
+## 我要改哪里？
 
-**不做预设扩展**：eval、沙箱、可观测性等，等真实项目触发后再加。
-完整清单见 `docs/roadmap.md`。
+| 我想…… | 改这里 |
+|---|---|
+| 让 AI 少犯某个错 | `AGENTS.md` 加一条规则 |
+| 改验证命令 | `scripts/check.sh` 的 `detect_*` 函数 |
+| 加一个日常命令 | `Makefile` |
+| 记录一个架构决策 | `docs/adr/` 新增一条 ADR |
+| 规划未来功能 | `docs/roadmap.md` |
+| 写功能规格 | `specs/<name>.md` |
+| 做临时试验 | `playground/` |
+| 调整 AI 权限 | `.claude/settings.json` |
+
+---
+
+## 什么时候不要用它
+
+- monorepo（多 package 检测矩阵）
+- Windows 原生 shell（建议 WSL）
+- 多 agent 编排、LLM 行为评测
+- 生产部署、密钥管理、合规审计
+
+详见 `docs/scope.md`。这些能力都在 `docs/roadmap.md` 里，等真实项目触发后再加。
+
+---
 
 ## License
 
