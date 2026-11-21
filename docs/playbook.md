@@ -74,10 +74,10 @@ Gate A3：`make check` 绿；spec 状态为 done；测试在无网络时稳定�
 ### A4 开启自动门禁
 
 1. 确认 `.claude/settings.json` 的 hook 生效。
-2. 确认 CI 执行 `make doctor && make setup && make check`。
+2. 确认 CI 执行 `make doctor && make setup && make check && make selftest`。
 3. 将 CI 设为 blocking。
 
-Gate A4：新会话中编辑文件会触发 `make check-fast`；CI 绿。
+Gate A4：新会话中编辑文件会触发 `make check-fast`；CI 绿；`make selftest` 绿。
 
 ### A5 收尾
 
@@ -174,7 +174,7 @@ Gate B5：三次连续改动均 `make check` 绿，且有测试。
 
 3. 先写失败测试。
 4. 实现，过程中用 `make check-fast`。
-5. 结束前 `make check`。
+5. 结束前 `make check`；改动 `scripts/` 或 `Makefile` 时再跑 `make selftest`。
 6. 审 diff：重点看测试没覆盖的部分和越界修改。
 7. 小步提交；更新 spec 状态。
 

@@ -16,6 +16,8 @@
 - `make check`　　　全量验证：lint + 类型 + 测试 ← 宣布完成前必须全绿
 - `make check-fast`　只跑 lint/格式（编辑器 hook 使用）
 - `make doctor`　　 校验脚手架结构
+- `make selftest`　　校验地基自身（改 scripts/ 或 Makefile 后必须跑）
+- `make ci`　　　　 本地复现 CI：doctor + setup + check + selftest
 
 优先走这些命令。单个测试可以直跑，但宣布完成前必须跑 `make check`。
 
@@ -23,8 +25,9 @@
 
 - `src/`　　　　 产品代码
 - `tests/`　　　 测试；验收标准优先落在这里
+- `tests/foundation/`　地基自测（fixture）
 - `specs/`　　　 每个功能一份规格（模板 `specs/_template.md`）
-- `docs/`　　　 架构说明与 ADR
+- `docs/`　　　 架构说明、适用范围、路线图与 ADR
 - `playground/`　一次性试验，默认丢弃，不进入主分支
 
 ## 边界
@@ -34,10 +37,11 @@
 - 不直接改生产配置或数据库迁移，除非任务明确要求。
 - 不为通过检查而删除、跳过或弱化测试。
 - 发现无关的问题：记录下来，不要顺手修。
+- 不提前扩展：新能力先写进 `docs/roadmap.md`，等触发条件出现再做。
 
 ## 完成的定义（DoD）
 
-1. `make check` 通过；
+1. `make check` 通过；改动 `scripts/`、`Makefile` 或 `.claude/` 时 `make selftest` 也通过；
 2. spec 里至少一条验收标准有可执行测试；
 3. 变更足够小，可单独回滚；
 4. 公共接口变化已更新 `docs/`；

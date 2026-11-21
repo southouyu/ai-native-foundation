@@ -115,6 +115,7 @@
 | 重构 | 先补特征测试，再动结构 | 测试 + 小 commit |
 | 探索 | `playground/` | 可丢弃 |
 | 架构决策 | ADR | `docs/adr/*.md` |
+| 修改地基脚本 | 先跑 `make selftest`，再改，再跑 | `tests/foundation/` 绿 |
 | 重复流程 | 自定义命令 / skill | `.claude/commands/` |
 | 约定反复被违反 | 写进 `AGENTS.md` | 一条规则 |
 
