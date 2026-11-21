@@ -28,7 +28,9 @@ if [[ -f pyproject.toml || -f requirements.txt ]]; then
     echo "▶ pip install -r requirements.txt"
     .venv/bin/pip install -r requirements.txt
   else
-    echo "⚠ pyproject.toml 存在，但没有可识别的安装方式，请手动安装。"
+    [[ -d .venv ]] || python3 -m venv .venv
+    echo "▶ pip install -e ."
+    .venv/bin/pip install -e .
   fi
 fi
 
