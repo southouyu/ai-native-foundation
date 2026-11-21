@@ -11,9 +11,12 @@
     ],
     "deny": [
       "Read(./.env)",
+      "Read(./.env.*)",
       "Read(./secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
       "Bash(git push --force:*)",
-      "Bash(rm -rf /:*)"
+      "Bash(git push -f:*)"
     ]
   },
   "hooks": {
