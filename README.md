@@ -48,8 +48,8 @@ check: 通过（仅结构自检，未验证代码；0s）
 selftest: 通过
 ```
 
-> **注意**：在没有选定技术栈之前，`make check` 的绿灯只代表"脚手架完整"，不代表"代码正确"。
-> 选定技术栈后，它会自动接管 lint / 类型 / 测试。
+> **注意**：`make doctor` 只校验文件结构；`make check` 会先跑 doctor，再按技术栈自动检测并执行 lint / 类型 / 测试。
+> 没有技术栈时，绿灯只代表"脚手架完整"；看到"仅结构自检，未验证代码"就说明没有真正检查代码。
 
 ---
 
@@ -104,9 +104,21 @@ make setup    # 安装依赖
 make check    # 现在应该能跑真实的 lint / 类型 / 测试
 ```
 
+**怎么判断它是真检查？** 看最后一行：
+
+| 输出 | 含义 |
+|---|---|
+| `check: 通过（执行了 N 项检查；Xs）` | 检测到技术栈，真实检查已运行 |
+| `check: 通过（仅结构自检，未验证代码；Xs）` | 没检测到技术栈，或检查工具没装，绿灯不算数 |
+| `check: 失败（N 项未通过；Xs）` | 有真实检查没通过，先修 |
+
+自动检测目前覆盖 **Node / Python / Go / Rust**。Java（Maven/Gradle）和 C++（CMake）不在识别范围，
+需要在项目里补 `detect_*` 函数（见 `docs/playbook.md` B1），否则会一直显示"仅结构自检"的假绿。
+
 ### 第 3 步：证明检查会红
 
-这一步不能省。**如果 `make check` 从来没红过，它就不是检查，只是装饰。**
+这一步不能省。**一个永远不会失败的检查，无法证明代码是对的。**
+先看到红，才能相信后面的绿；如果 `make check` 从来没红过，它就不是检查，只是装饰。
 
 ```bash
 # 随便写一个必定失败的测试，或故意改坏一行
@@ -134,11 +146,11 @@ make check          # 应该返回 0
 
 然后：**先写失败测试 → 让 AI 实现 → `make check` 全绿 → 提交**。
 
-### 第 5 步：打开自动门禁
+### 第 5 步：打开自动反馈与 CI 门禁
 
-- 编辑器 hook 已默认开启（`.claude/settings.json`），每次编辑后跑 `make check-fast`
+- 编辑器 hook 已默认开启（`.claude/settings.json`），每次编辑后跑 `make check-fast`；这是**反馈**，不会强制拦截保存
 - CI 已配置为 `make doctor && make setup && make check && make selftest`
-- 在 GitHub 上把 CI 设为 required check
+- 在 GitHub 上把 CI 设为 required check；用 Jenkins 的话，在现有 job 里执行 `make ci` 即可
 
 ### 日常循环
 
