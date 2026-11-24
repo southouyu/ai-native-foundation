@@ -143,10 +143,11 @@ make check          # 应该返回 0
 ### 日常循环
 
 ```text
-写/更新 spec → 先写失败测试 → 让 AI 实现 → make check → 审 diff → 小步提交
+立卡 → spec → 先写失败测试 → 让 AI 实现 → make check → 审证据 → 小步提交
 ```
 
-细节见 `docs/usage.md`；给 AI 的逐步执行手册见 `docs/playbook.md`。
+细节见 `docs/usage.md`；给 AI 的逐步执行手册见 `docs/playbook.md`；
+人侧决策点、任务卡与最小度量见 `docs/human-loop.md`。
 
 ---
 
@@ -237,6 +238,7 @@ make check          # 应该返回 0
 | `specs/` | 每个功能的规格，验收标准必须可执行 |
 | `docs/usage.md` | 新项目 / 已有项目的心智模型（人读） |
 | `docs/playbook.md` | 给 AI 的逐步执行手册（Phase + Gate） |
+| `docs/human-loop.md` | 人侧决策点、任务卡与最小度量 |
 | `docs/scope.md` | 适用范围与非目标 |
 | `docs/roadmap.md` | 未来扩展与触发器 |
 | `docs/adr/` | 架构决策记录 |
@@ -254,6 +256,7 @@ make check          # 应该返回 0
 | 加一个日常命令 | `Makefile` |
 | 记录一个架构决策 | `docs/adr/` 新增一条 ADR |
 | 规划未来功能 | `docs/roadmap.md` |
+| 调整人机决策点 / 任务卡 | `docs/human-loop.md` |
 | 写功能规格 | `specs/<name>.md` |
 | 做临时试验 | `playground/` |
 | 调整 AI 权限 | `.claude/settings.json` |

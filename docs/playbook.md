@@ -160,6 +160,7 @@ Gate B5：三次连续改动均 `make check` 绿，且有测试。
 
 ## C. 每次任务（通用）
 
+0. 立卡：按 `docs/human-loop.md` 填任务卡（类型、尺寸、归属），通过 D1 后再继续。
 1. 读 `AGENTS.md` + 相关 `specs/*.md`。
 2. 判断模式：
 
@@ -175,7 +176,7 @@ Gate B5：三次连续改动均 `make check` 绿，且有测试。
 3. 先写失败测试。
 4. 实现，过程中用 `make check-fast`。
 5. 结束前 `make check`；改动 `scripts/` 或 `Makefile` 时再跑 `make selftest`。
-6. 审 diff：重点看测试没覆盖的部分和越界修改。
+6. 准备四项证据（见 `docs/human-loop.md`），通过 D3 后再提交；D3 只审证据，不逐行看 diff。
 7. 小步提交；更新 spec 状态。
 
 ## D. 停止条件（必须问人类）
