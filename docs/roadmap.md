@@ -29,6 +29,7 @@
 | 13 | 需要对外分发 | 打包、版本、CHANGELOG、release workflow | 一条命令安装并跑通 `make doctor` | 现在还是模板，不是产品 |
 | 14 | 同一手工流程重复 3 次 | `.claude/commands/` 或 skill | 一条命令完成，且写进 AGENTS.md | 避免过早规则膨胀 |
 | 15 | 测试稳定但质量停滞 | 覆盖率门槛、diff 范围 mutation testing | 关键路径有变异测试；误报率可接受 | 先积累真实测试 |
+| 16 | `AGENTS.md` 超过 60–100 行，或项目出现多个模块 | `.claude/rules/` 按路径加载 + 子目录 `CLAUDE.md` | 根 `AGENTS.md` ≤100 行；模块规则按需加载；`make doctor` 仍绿 | 单模块、`AGENTS.md` 仍短 |
 
 ## 优先级原则
 

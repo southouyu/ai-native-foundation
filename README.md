@@ -143,7 +143,7 @@ make check          # 应该返回 0
 ### 日常循环
 
 ```text
-立卡 → spec → 先写失败测试 → 让 AI 实现 → make check → 审证据 → 小步提交
+立卡 → spec → 计划摘要（高风险）→ 先写失败测试 → 让 AI 实现 → make check → 审证据 → 小步提交
 ```
 
 细节见 `docs/usage.md`；给 AI 的逐步执行手册见 `docs/playbook.md`；
@@ -271,6 +271,12 @@ make check          # 应该返回 0
 - 生产部署、密钥管理、合规审计
 
 详见 `docs/scope.md`。这些能力都在 `docs/roadmap.md` 里，等真实项目触发后再加。
+
+---
+
+## 参考
+
+- Anthropic《The AI-native SDLC playbook》：https://claude.com/resources/articles/the-ai-native-sdlc-playbook
 
 ---
 
