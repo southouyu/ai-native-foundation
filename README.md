@@ -70,23 +70,35 @@ selftest: 通过
 
 ## 新项目怎么用
 
-### 第 0 步：复制脚手架
+### 第 0 步：建目录并复制脚手架
+
+推荐**一个项目一个目录、一个仓库**：
+
+```text
+D:\Project\
+├── vibe_coding\
+│   └── ai-native-foundation\      # 只读模板，保持干净
+└── my\
+    ├── pet-app\                   # 新项目 1（脚手架副本）
+    └── todo-app\                  # 新项目 2（另一份副本）
+```
 
 ```bash
-# 方式一：clone 后重新初始化 git
-git clone https://github.com/southouyu/ai-native-foundation.git my-app
-cd my-app
-rm -rf .git
-git init
+# 1. 建项目目录
+mkdir -p "D:/Project/my/pet-app"
 
-# 方式二：直接复制目录
-cp -R /path/to/ai-native-foundation my-app
-cd my-app
+# 2. 复制脚手架；source/. 才能把 .claude、.github、.gitignore 等隐藏文件一起复制
+cp -R "D:/Project/vibe_coding/ai-native-foundation/." "D:/Project/my/pet-app/"
+
+# 3. 断开与模板仓库的关系
+cd "D:/Project/my/pet-app"
 rm -rf .git
 git init
 ```
 
-不要复制 `playground/` 里的临时内容。
+也可以先 `git clone` 到项目目录，再执行 `rm -rf .git && git init`。
+
+不要复制 `playground/` 里的临时内容；不要把脚手架放在 `my` 根目录让多个项目共享 `scripts/`。
 
 ### 第 1 步：填 `AGENTS.md`（人写，别让 AI 代写）
 
@@ -169,6 +181,43 @@ make check          # 应该返回 0
 - GitHub 上把 CI 设为 required check；用 Jenkins 的话，在现有 job 里执行 `make ci` 即可
 
 > 脚手架搭好之后，日常怎么开发见 [开发流程](#开发流程)。
+
+### 项目与脚手架的隔离
+
+隔离不是自动发生的，靠下面 5 层做出来：
+
+| 隔离层 | 做法 | 说明 |
+|---|---|---|
+| 目录 | 每个项目复制一份脚手架 | 项目里的 `scripts/`、`docs/`、`Makefile` 都是自己的副本 |
+| Git | `rm -rf .git` 后 `git init` | 独立历史和远程，不会推到模板仓库 |
+| 运行环境 | `.venv` / `node_modules` 放在项目根 | 依赖和构建产物都在项目内 |
+| AI 上下文 | 项目根目录的 `AGENTS.md` / `CLAUDE.md` | 加载项目规则，不加载模板目录的规则 |
+| 密钥 | `.env`、`config/*.ini` 放项目内并 gitignore | 不提交、不共享 |
+
+**不建议**用 submodule、软链接或共享父目录：那会让多个项目依赖同一份可变脚手架，接近 monorepo，脚手架不支持。
+
+**复制后除了第 1–5 步，还要：**
+
+- 删除 `specs/0001-ai-native-foundation.md`、`0002-mvp-hardening.md`，保留 `_template.md`
+- 把 `README.md` 改成自己的项目说明
+- 按技术栈补充 `.gitignore`
+- 用 Jenkins 的话，把 CI 文件替换为在现有 job 里跑 `make ci`
+
+**脚手架升级：** 复制是单向的，模板后续改动不会自动同步。复制时记录模板提交：
+
+```bash
+git -C "D:/Project/vibe_coding/ai-native-foundation" rev-parse --short HEAD
+```
+
+把结果写进项目 `docs/scaffold-baseline.md`；需要升级时手动 diff 模板和项目的 `Makefile`、`scripts/`、`docs/`，只挑需要的改动。
+
+**常见错误：**
+
+- 忘了 `rm -rf .git` → 项目继承模板历史和远程
+- 用 `cp -R source dest` 漏掉隐藏文件 → `.claude/`、`.github/` 丢失
+- 多个项目共享一份 `scripts/` → 一处改动全部受影响
+- 在 `my` 根目录跑 `make` → 脚本找不到项目根或跑错项目
+- 直接改模板来适配某个项目 → 模板失去通用性
 
 ---
 
